@@ -1,37 +1,58 @@
-# AI-BASED-PLANT-MONITORING-SYSTEM-FOR-IDENTIFICATION-OF-DISEASES-USING-CDPR
-This repository related to the final year project of my bachelors studies. In which me along with 2 team member under the supervision of Dr Abdul Attayyab Khan completed the design of an AI based Robotic system that is able to detect the disease of different plants using the capabilities of CNN's. In this project we implemented five differnet type of CNN's Architecture and then used their weights for running the inference on Raspberry Pi attached at the end effector equipped with camera for real time detection that we monitored on Raspberrry Pi's server.
+# Plant Disease Monitoring with a Cable-Driven Robot
 
-ABSTRACT
-The agriculture sector of Pakistan has been the largest source of employment for
-laborers and the greatest contributor to the GDP through the foreign exchange of
-crops over the years. Pakistan is an agro-based economy, but the sector's contribution
-has declined to 18.5% for numerous reasons. One of the principal issues is poor crop
-yield, which is associated with the late identification of plant diseases. To identify
-symptoms of diseased leaves manually is time-consuming and inefficient.
-Researchers have found a solution through inducing deep learning and machine
-learning in image processing. This detailed report introduces an innovative AI-based
-Plant Monitoring System designed to rapidly and accurately identify. In its early
-stages, manually placing the symptoms is time-consuming, depending entirely on
-farmers' visual power, making it labor-intensive. The system integrates advanced
-machine learning algorithms with high-resolution imaging to analyze plant health by
-enabling early detection of diseases. This report presents a comparative analysis of
-different Convolutional Neural Network architectures encompassing ResNet50,
-VGG16, VGG-19, MobileNet, and MobileNetV2 trained and validated on 18 classes
-of tomatoes, apples, potatoes and grapes. After this, their accuracy, precision, recall,
-f1-score, size, and inference time are compared to find the optimal algorithm.
+Bahria University electrical engineering capstone · Computer vision · Raspberry Pi
 
-<img width="2000" height="4999" alt="image" src="https://github.com/user-attachments/assets/d98fd301-cbe0-4479-8628-6c3e92bd65bd" />
+> **Problem.** Inspecting leaves by hand takes time. Could a robot move a camera over plants and use a compact image classifier to flag visible signs of disease?
+>
+> **Answer.** The team built a cable-driven parallel robot (CDPR) prototype with a camera and Raspberry Pi at its end effector. The model study compared five CNNs across 18 reported leaf-image classes from apple, grape, potato, and tomato. ResNet50 led on reported test accuracy. The report favored the MobileNet family for the Pi’s compute budget. [Defense report](Final%20Defense%20Report.pdf)
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/0c729f71-f1b0-4283-878e-1e71ee582ebb" width="300" alt="Camera module mounted on the cable-driven robot end effector">
+  <br>
+  <sub>Camera module on the CDPR end effector. See Chapter 2 of the defense report for the system design.</sub>
+</p>
 
-<img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/5f060c95-23eb-46bd-a54e-d7c51a4936ed" />
-FLOWCHART 
-<img width="500" height="302" alt="image" src="https://github.com/user-attachments/assets/6fa6a42e-b871-482e-aff9-6d0187280c2a" />
-BLOCK DIAGRAM OF SYSTEM
-<img width="500" height="733" alt="image" src="https://github.com/user-attachments/assets/de58f2eb-fe66-42fb-ae4c-bd21197c78fb" />
-  CLASSIFICATION PROCESS          
-<img width="392" height="427" alt="image" src="https://github.com/user-attachments/assets/0c729f71-f1b0-4283-878e-1e71ee582ebb" />
-END-EFFECTOR OF CDPR-ROBOT
-<img width="500" height="436" alt="image" src="https://github.com/user-attachments/assets/93565294-7566-4450-bcc2-1beebfeae900" />
- TRAINING RESULTS
+## From leaf image to prediction
 
+```mermaid
+flowchart LR
+    A["CDPR positions the camera"] --> B["Camera captures a leaf image"]
+    B --> C["Raspberry Pi preprocesses the frame"]
+    C --> D["CNN predicts a leaf class"]
+    D --> E["Display the prediction"]
+    classDef motion fill:#dcefe0,stroke:#367650,color:#173825
+    classDef vision fill:#e8f0fc,stroke:#3d6c9f,color:#193550
+    class A,B motion
+    class C,D,E vision
+```
 
+The report documents the prototype and describes a TensorFlow Lite inference pipeline for the Pi. The checked-in notebook covers the training side. It uses a frozen ImageNet-pretrained MobileNetV2 backbone, global average pooling, and a softmax classification head. [Hardware and pipeline, Chapters 2–3](Final%20Defense%20Report.pdf) · [MobileNetV2 notebook](main_model.ipynb.ipynb)
+
+## Reported model comparison
+
+The defense report describes 7,200 original images and a nominal 75/15/10 train, validation, and test split. Each model ran for 50 epochs with a batch size of 32. The figures below come from Table 4.1 on page 61. [Defense report](Final%20Defense%20Report.pdf)
+
+| Model | Reported test accuracy |
+| --- | ---: |
+| **ResNet50** | **98.61%** |
+| VGG16 | 95.73% |
+| VGG19 | 91.67% |
+| MobileNetV2 | 91.04% |
+| MobileNet | 90.66% |
+
+The report describes augmentation before partitioning. Reproducing the comparison would require checking that variants of each original image stayed in one split. The table measures the image dataset. Field accuracy and Raspberry Pi latency remain unverified here.
+
+## Explore the project
+
+| Artifact | What it contains |
+| --- | --- |
+| [Defense report](Final%20Defense%20Report.pdf) | Dataset, prototype design, training curves, and model comparison |
+| [Project poster](Standee%205%20by%202%20%281%29.pdf) | Presentation overview of the system |
+| [MobileNetV2 notebook](main_model.ipynb.ipynb) | Image loading, Keras training, evaluation, and model export code |
+| [Literature review workbook](Literarture%20Review%20of%20Image%20Processing%20Techniques%20used%20in%20Agriculture%20Sector%20%282%29.xlsx) | Background research on agricultural image processing |
+
+The notebook expects class folders at `/kaggle/input/mini-plant-village` and resizes images to 256 × 256 pixels. Training requires supplying the dataset. Running on the robot also requires exported weights and a Pi runtime. A test-accuracy cell also needs its leading indentation corrected before a run from top to bottom.
+
+## Credits and license
+
+Abdul Basit, Aniqa Firdous, and Abdul Aziz completed the capstone under the supervision of Dr. Abdul Attayyab Khan. [Project attribution](Final%20Defense%20Report.pdf) · [MIT license](LICENSE)
