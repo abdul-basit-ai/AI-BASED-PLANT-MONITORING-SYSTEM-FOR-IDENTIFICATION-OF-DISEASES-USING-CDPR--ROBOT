@@ -1,6 +1,10 @@
+<div align="center">
+
 # Plant Disease Monitoring with a Cable-Driven Robot
 
 Bahria University electrical engineering capstone · Computer vision · Raspberry Pi
+
+</div>
 
 > **Problem.** Inspecting leaves by hand takes time. Could a robot move a camera over plants and use a compact image classifier to flag visible signs of disease?
 >
